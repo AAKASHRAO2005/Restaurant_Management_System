@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Kitchen Display System - SmartServe RMS{% endblock %}
+{% block page_title %}Kitchen Display System (KDS){% endblock %}
+
+{% block content %}
+<div class="grid-cards" style="grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));">
+    {% for k_order in kitchen_orders %}
+    <div class="glass" style="padding: 1.5rem; display: flex; flex-direction: column;">
+        <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem; margin-bottom: 1rem;">
+            <h3 style="margin: 0;">Ticket #{{ k_order.order_id }}</h3>
+            <span style="font-weight: bold; color: var(--warning);">{{ k_order.order.table.table_number if k_order.order.table else 'Takeaway' }}</span>
+        </div>
+        
+        <div style="flex: 1;">
+            <ul style="list-style: none; padding: 0; margin: 0;">
+                {% for item in k_order.order.items %}
+                <li style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-size: 1.1rem;">
+                    <span>{{ item.quantity }}x {{ item.item.item_name if item.item else 'Item ' ~ item.item_id }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        
+        <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border-color);">
+            <form method="POST" action="{{ url_for('kitchen.update_status', k_order_id=k_order.kitchen_order_id) }}">
+                {% if k_order.status == 'Pending' %}
+                    <input type="hidden" name="status" value="Preparing">
+                    <button type="submit" class="btn" style="background: var(--primary); color: white; width: 100%;">Start Preparing</button>
+                {% elif k_order.status == 'Preparing' %}
+                    <input type="hidden" name="status" value="Ready">
+                    <button type="submit" class="btn btn-success" style="width: 100%;">Mark as Ready</button>
+                {% endif %}
+            </form>
+        </div>
+    </div>
+    {% else %}
+    <div class="glass" style="padding: 2rem; grid-column: 1 / -1; text-align: center;">
+        <h2><i class="fa-solid fa-check-circle" style="color: var(--success); margin-bottom: 1rem; font-size: 2rem;"></i></h2>
+        <h3>All caught up!</h3>
+        <p style="color: var(--text-muted);">No active tickets in the kitchen right now.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

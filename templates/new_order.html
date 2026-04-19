@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% block title %}New Order - SmartServe RMS{% endblock %}
+{% block page_title %}Create New Order{% endblock %}
+
+{% block content %}
+<div style="display: flex; gap: 2rem;">
+    <!-- Menu Selection -->
+    <div style="flex: 2;">
+        <div class="glass" style="padding: 1.5rem;">
+            <h3>Menu</h3>
+            <div class="form-group" style="margin-top: 1rem;">
+                <label>Select Table</label>
+                <select id="tableSelect" class="form-control">
+                    <option value="">-- Select Table --</option>
+                    {% for table in tables %}
+                        <option value="{{ table.table_id }}">{{ table.table_number }} (Capacity: {{ table.capacity }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div style="margin-top: 2rem;">
+                {% for category, items in menu_by_category.items() %}
+                    <h4 style="margin-bottom: 1rem; color: var(--primary);">{{ category }}</h4>
+                    <div class="grid-cards" style="grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); margin-bottom: 2rem;">
+                        {% for item in items %}
+                        <div class="glass" style="padding: 1rem; text-align: center; border: 1px solid var(--border-color);">
+                            <h4 style="margin-bottom: 0.5rem;">{{ item.item_name }}</h4>
+                            <p style="color: var(--success); font-weight: bold; margin-bottom: 1rem;">${{ "%.2f"|format(item.price) }}</p>
+                            <button type="button" class="btn btn-sm btn-primary" onclick="addToCart({{ item.item_id }}, '{{ item.item_name|escape }}', {{ item.price }})">Add to Order</button>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p style="color: var(--text-muted);">No menu items available. Please add them in the Menu section first.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Cart Summary -->
+    <div style="flex: 1; max-width: 400px;">
+        <div class="glass" style="padding: 1.5rem; position: sticky; top: 2rem;">
+            <h3>Current Order</h3>
+            <div id="cartItems" style="margin-top: 1rem; min-height: 200px;">
+                <p style="color: var(--text-muted); text-align: center; margin-top: 2rem;">No items added yet.</p>
+            </div>
+            <div style="border-top: 1px solid var(--border-color); margin-top: 1rem; padding-top: 1rem;">
+                <div style="display: flex; justify-content: space-between; font-size: 1.25rem; font-weight: bold;">
+                    <span>Total:</span>
+                    <span id="cartTotal" style="color: var(--success);">$0.00</span>
+                </div>
+            </div>
+            <button id="placeOrderBtn" class="btn btn-success" style="width: 100%; margin-top: 1.5rem;" onclick="placeOrder()">Place Order</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let cart = {};
+
+    function addToCart(id, name, price) {
+        if (cart[id]) {
+            cart[id].quantity += 1;
+        } else {
+            cart[id] = { id: id, name: name, price: price, quantity: 1 };
+        }
+        renderCart();
+    }
+
+    function removeFromCart(id) {
+        if (cart[id]) {
+            cart[id].quantity -= 1;
+            if (cart[id].quantity <= 0) {
+                delete cart[id];
+            }
+        }
+        renderCart();
+    }
+
+    function renderCart() {
+        const cartItemsDiv = document.getElementById('cartItems');
+        const cartTotalSpan = document.getElementById('cartTotal');
+        
+        cartItemsDiv.innerHTML = '';
+        let total = 0;
+        let count = 0;
+
+        for (const id in cart) {
+            const item = cart[id];
+            total += item.price * item.quantity;
+            count++;
+            
+            cartItemsDiv.innerHTML += `
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                    <div>
+                        <strong>${item.name}</strong><br>
+                        <span style="font-size: 0.875rem; color: var(--text-muted);">$${item.price.toFixed(2)} x ${item.quantity}</span>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem; align-items: center;">
+                        <span style="font-weight: bold;">$${(item.price * item.quantity).toFixed(2)}</span>
+                        <button onclick="removeFromCart(${item.id})" class="btn btn-sm" style="background: var(--danger); border: none; cursor: pointer; color: white; padding: 0.2rem 0.5rem; border-radius: 4px;">-</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        if (count === 0) {
+            cartItemsDiv.innerHTML = '<p style="color: var(--text-muted); text-align: center; margin-top: 2rem;">No items added yet.</p>';
+        }
+
+        cartTotalSpan.innerText = `$${total.toFixed(2)}`;
+    }
+
+    function placeOrder() {
+        const tableId = document.getElementById('tableSelect').value;
+        if (!tableId) {
+            alert('Please select a table first.');
+            return;
+        }
+
+        const itemsArray = Object.values(cart).map(item => ({
+            item_id: item.id,
+            quantity: item.quantity,
+            price: item.price
+        }));
+
+        if (itemsArray.length === 0) {
+            alert('Please add at least one item to the order.');
+            return;
+        }
+
+        const btn = document.getElementById('placeOrderBtn');
+        btn.disabled = true;
+        btn.innerText = 'Processing...';
+
+        fetch("{{ url_for('orders.create_order') }}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                table_id: tableId,
+                cart: itemsArray
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                window.location.href = "{{ url_for('orders.index') }}";
+            } else {
+                alert('Error: ' + data.message);
+                btn.disabled = false;
+                btn.innerText = 'Place Order';
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            alert('An error occurred while placing the order.');
+            btn.disabled = false;
+            btn.innerText = 'Place Order';
+        });
+    }
+</script>
+{% endblock %}

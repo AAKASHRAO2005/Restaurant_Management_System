@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Billing - SmartServe RMS{% endblock %}
+{% block page_title %}Billing & Payments{% endblock %}
+
+{% block content %}
+<div class="grid-cards" style="grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));">
+    {% for order in pending_bills %}
+    <div class="glass" style="padding: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem; margin-bottom: 1rem;">
+            <h3>Order #{{ order.order_id }}</h3>
+            <span class="badge badge-reserved">{{ order.table.table_number if order.table else 'Takeaway' }}</span>
+        </div>
+        
+        <table style="width: 100%; margin-bottom: 1rem; border-collapse: collapse;">
+            <tbody>
+                {% for item in order.items %}
+                <tr>
+                    <td style="padding: 0.25rem 0; color: var(--text-main);">{{ item.quantity }}x {{ item.item.item_name if item.item else 'Item ' ~ item.item_id }}</td>
+                    <td style="text-align: right; color: var(--text-main);">${{ "%.2f"|format(item.subtotal) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        <div style="border-top: 1px dashed var(--border-color); padding-top: 1rem; margin-bottom: 1rem;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                <span>Subtotal:</span>
+                <span>${{ "%.2f"|format(order.total_amount) }}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; color: var(--text-muted);">
+                <span>Tax (5%):</span>
+                <span>${{ "%.2f"|format(order.total_amount * 0.05) }}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 1.25rem; font-weight: bold; color: var(--success); margin-top: 0.5rem;">
+                <span>Total Due:</span>
+                <span>${{ "%.2f"|format(order.total_amount * 1.05) }}</span>
+            </div>
+        </div>
+
+        <form method="POST" action="{{ url_for('billing.pay', order_id=order.order_id) }}">
+            <div class="form-group">
+                <label>Payment Method</label>
+                <select name="payment_method" class="form-control" required>
+                    <option value="Card">Credit/Debit Card</option>
+                    <option value="Cash">Cash</option>
+                    <option value="UPI">UPI / Digital Wallet</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-success" style="width: 100%;">Process Payment</button>
+        </form>
+    </div>
+    {% else %}
+    <div class="glass" style="padding: 2rem; grid-column: 1 / -1; text-align: center;">
+        <h2><i class="fa-solid fa-file-invoice-dollar" style="color: var(--text-muted); margin-bottom: 1rem; font-size: 2rem;"></i></h2>
+        <h3>No pending bills</h3>
+        <p style="color: var(--text-muted);">All completed orders have been paid for.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

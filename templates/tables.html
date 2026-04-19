@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Tables - SmartServe RMS{% endblock %}
+{% block page_title %}Table Management{% endblock %}
+
+{% block content %}
+<div style="display: flex; gap: 2rem;">
+    <!-- Add Table Form -->
+    <div style="flex: 1; max-width: 350px;">
+        <div class="glass" style="padding: 1.5rem;">
+            <h3>Add New Table</h3>
+            <form method="POST" action="{{ url_for('tables.add') }}" style="margin-top: 1rem;">
+                <div class="form-group">
+                    <label>Table Number/Name</label>
+                    <input type="text" name="table_number" class="form-control" required placeholder="e.g., T-01">
+                </div>
+                <div class="form-group">
+                    <label>Capacity (Persons)</label>
+                    <input type="number" name="capacity" class="form-control" required min="1">
+                </div>
+                <button type="submit" class="btn btn-primary">Add Table</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Tables List -->
+    <div style="flex: 2;">
+        <div class="grid-cards" style="grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));">
+            {% for table in tables %}
+            <div class="glass" style="padding: 1.5rem; text-align: center;">
+                <h2 style="margin-bottom: 0.5rem;">{{ table.table_number }}</h2>
+                <p style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: 1rem;">Capacity: {{ table.capacity }}</p>
+                
+                <form method="POST" action="{{ url_for('tables.update_status', table_id=table.table_id) }}">
+                    <select name="status" class="form-control" onchange="this.form.submit()" style="margin-bottom: 0.5rem; padding: 0.5rem;">
+                        <option value="Available" {% if table.status == 'Available' %}selected{% endif %}>Available</option>
+                        <option value="Occupied" {% if table.status == 'Occupied' %}selected{% endif %}>Occupied</option>
+                        <option value="Reserved" {% if table.status == 'Reserved' %}selected{% endif %}>Reserved</option>
+                        <option value="Cleaning" {% if table.status == 'Cleaning' %}selected{% endif %}>Cleaning</option>
+                    </select>
+                </form>
+
+                {% if table.status == 'Available' %}
+                    <span class="badge badge-available">Available</span>
+                {% elif table.status == 'Occupied' %}
+                    <span class="badge badge-occupied">Occupied</span>
+                {% elif table.status == 'Reserved' %}
+                    <span class="badge badge-reserved">Reserved</span>
+                {% elif table.status == 'Cleaning' %}
+                    <span class="badge badge-cleaning">Cleaning</span>
+                {% endif %}
+            </div>
+            {% else %}
+            <div class="glass" style="padding: 1.5rem; grid-column: 1 / -1; text-align: center;">
+                <p style="color: var(--text-muted);">No tables found. Add a table to get started.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

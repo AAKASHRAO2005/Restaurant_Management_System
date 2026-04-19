@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Orders - SmartServe RMS{% endblock %}
+{% block page_title %}Order Management{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <h3>Active Orders</h3>
+    <a href="{{ url_for('orders.new_order') }}" class="btn btn-primary"><i class="fa-solid fa-plus"></i> New Order</a>
+</div>
+
+<div class="table-container glass">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Order ID</th>
+                <th>Table</th>
+                <th>Status</th>
+                <th>Total Amount</th>
+                <th>Time Placed</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+            <tr>
+                <td>#{{ order.order_id }}</td>
+                <td>{{ order.table.table_number if order.table else 'Takeaway' }}</td>
+                <td>
+                    {% if order.order_status == 'Pending' %}
+                        <span class="badge badge-reserved">Pending</span>
+                    {% elif order.order_status == 'Preparing' %}
+                        <span class="badge badge-cleaning">Preparing</span>
+                    {% elif order.order_status == 'Ready' %}
+                        <span class="badge badge-success" style="background: rgba(16, 185, 129, 0.2); color: var(--success);">Ready</span>
+                    {% elif order.order_status == 'Served' %}
+                        <span class="badge badge-available">Served</span>
+                    {% else %}
+                        <span class="badge">{{ order.order_status }}</span>
+                    {% endif %}
+                </td>
+                <td>${{ "%.2f"|format(order.total_amount) }}</td>
+                <td>{{ order.created_at.strftime('%I:%M %p') }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5" style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                    No active orders found. Click "New Order" to create one.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

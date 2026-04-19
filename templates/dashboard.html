@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - SmartServe RMS{% endblock %}
+{% block page_title %}Overview Dashboard{% endblock %}
+
+{% block content %}
+<div class="grid-cards">
+    <div class="stat-card glass">
+        <h3>Total Tables</h3>
+        <div class="value">{{ total_tables }}</div>
+    </div>
+    <div class="stat-card glass">
+        <h3>Active Tables</h3>
+        <div class="value" style="color: var(--warning);">{{ active_tables }}</div>
+    </div>
+    <div class="stat-card glass">
+        <h3>Total Orders</h3>
+        <div class="value" style="color: var(--primary);">{{ total_orders }}</div>
+    </div>
+    <div class="stat-card glass">
+        <h3>Today's Sales</h3>
+        <div class="value" style="color: var(--success);">${{ "%.2f"|format(todays_sales) }}</div>
+    </div>
+</div>
+
+<div class="glass" style="padding: 1.5rem;">
+    <h3>Recent Activity</h3>
+    <p style="color: var(--text-muted); margin-top: 1rem;">No recent activity to display.</p>
+</div>
+{% endblock %}

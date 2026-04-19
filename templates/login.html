@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Login - SmartServe RMS{% endblock %}
+
+{% block login_content %}
+<div class="login-container">
+    <div class="login-card glass">
+        <h2><i class="fa-solid fa-utensils" style="color: var(--primary);"></i> SmartServe</h2>
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('auth.login') }}">
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" class="form-control" required placeholder="admin@restaurant.com" value="admin@restaurant.com">
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" class="form-control" required placeholder="admin123" value="admin123">
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Login</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

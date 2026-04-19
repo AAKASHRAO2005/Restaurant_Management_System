@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SmartServe RMS{% endblock %}</title>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    {% if current_user.is_authenticated %}
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <i class="fa-solid fa-utensils"></i> SmartServe
+            </div>
+            <nav class="sidebar-nav">
+                <a href="{{ url_for('dashboard.index') }}" class="sidebar-link">
+                    <i class="fa-solid fa-chart-pie"></i> Dashboard
+                </a>
+                <a href="{{ url_for('tables.index') }}" class="sidebar-link">
+                    <i class="fa-solid fa-chair"></i> Tables
+                </a>
+                <a href="{{ url_for('menu.index') }}" class="sidebar-link">
+                    <i class="fa-solid fa-bars"></i> Menu
+                </a>
+                <a href="{{ url_for('orders.index') }}" class="sidebar-link">
+                    <i class="fa-solid fa-receipt"></i> Orders
+                </a>
+                <a href="{{ url_for('kitchen.index') }}" class="sidebar-link">
+                    <i class="fa-solid fa-fire-burner"></i> Kitchen
+                </a>
+                <a href="{{ url_for('billing.index') }}" class="sidebar-link">
+                    <i class="fa-solid fa-file-invoice-dollar"></i> Billing
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="topbar">
+                <div class="page-title">
+                    <h2>{% block page_title %}Dashboard{% endblock %}</h2>
+                </div>
+                <div class="user-profile">
+                    <span>{{ current_user.name }} ({{ current_user.role }})</span>
+                    <a href="{{ url_for('auth.logout') }}" class="btn btn-sm btn-primary" style="margin-left: 1rem;">Logout</a>
+                </div>
+            </header>
+
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- Specific Page Content -->
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    {% else %}
+        <!-- Unauthenticated Content (Login) -->
+        {% block login_content %}{% endblock %}
+    {% endif %}
+</body>
+</html>
